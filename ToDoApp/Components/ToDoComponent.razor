@@ -1,0 +1,51 @@
+﻿@using ToDoApp.Models
+
+<ul class="list-group mt-3">
+    @foreach (var task in Tasks)
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+
+            <div>
+                <input type="checkbox"
+                       class="form-check-input me-2"
+                       @bind="task.IsComplete" />
+
+                <span style="@(task.IsComplete ? "text-decoration: line-through; color: gray;" : "")">
+                    @task.TaskDescription
+                </span>
+            </div>
+
+            <div>
+                <button class="btn btn-warning btn-sm me-2"
+                        @onclick="(() => EditTask(task))">
+                    Edit
+                </button>
+
+                <button class="btn btn-danger btn-sm"
+                        @onclick="(() => RemoveTask(task))">
+                    Delete
+                </button>
+            </div>
+
+        </li>
+    }
+</ul>
+
+@code {
+
+    [Parameter] public List<TaskItem> Tasks { get; set; } = new();
+
+    [Parameter] public EventCallback<TaskItem> OnDelete { get; set; }
+
+    [Parameter] public EventCallback<TaskItem> OnEdit { get; set; }
+
+    private async Task RemoveTask(TaskItem task)
+    {
+        await OnDelete.InvokeAsync(task);
+    }
+
+    private async Task EditTask(TaskItem task)
+    {
+        await OnEdit.InvokeAsync(task);
+    }
+}
